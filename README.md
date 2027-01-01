@@ -1,8 +1,8 @@
-# Bookwave 2.0
+# Bookwave 2.0.1
 
-**Search, download and listen to audiobooks in one free Android app.** Bookwave combines its downloader with the built-in [Voice](https://github.com/PaulWoitaschek/Voice) player. No separate player or Bookwave account is required.
+**Search, download and listen to audiobooks in one free Android app.** Use Discover to search free sources, download recordings into your library and listen offline with bookmarks and a sleep timer. No separate player or Bookwave account is required.
 
-**[Download Bookwave 2.0 for Android](https://github.com/dungeon-compiles/Bookwave/releases/download/v2.0/Bookwave-2.0.apk)** · [Release notes and checksum](https://github.com/dungeon-compiles/Bookwave/releases/tag/v2.0) · [2.0 source](https://github.com/dungeon-compiles/Bookwave/tree/bookwave-2.0)
+**[Download Bookwave 2.0.1 for Android](https://github.com/dungeon-compiles/Bookwave/releases/download/v2.0.1/Bookwave-2.0.1.apk)** · [Release notes and checksum](https://github.com/dungeon-compiles/Bookwave/releases/tag/v2.0.1) · [2.0.1 source](https://github.com/dungeon-compiles/Bookwave/tree/bookwave-2.0)
 
 ## From search to playback
 
@@ -10,9 +10,17 @@
 2. Choose a recording from the cover grid or list. Select a dedicated audiobook folder when prompted.
 3. Once the book finishes downloading, open **Library**, choose the book and tap **Play**. Use playback speed, bookmarks and the sleep timer while listening offline.
 
+## FAQ
+
+**Where can I find new audiobooks?** Tap the download icon or go to Settings → Bookwave → Discover audiobooks. Library search checks your own books. If nothing matches, tap **Search in Discover** to send the title to your enabled sources.
+
+**Where are my downloads?** Open Settings → Downloads to see progress. In Download settings, choose a folder and enable sources. Add that same folder under Audiobook folders if finished books are missing.
+
+**How do I report a crash?** Open [Bookwave issues](https://github.com/dungeon-compiles/Bookwave/issues). Include your Android version, Bookwave version and the steps that triggered it. Remove private details from screenshots and logs.
+
 ## Installation
 
-Android 9 or newer is required. Install the APK over Bookwave 1.3. If you use Voice separately, keep it installed until you verify your library. Its private bookmarks and playback positions don’t transfer automatically.
+Android 9 or newer is required. Install the APK over Bookwave 1.3 or 2.0. If you use Voice separately, keep it installed until you verify your library. Its private bookmarks and playback positions don’t transfer automatically.
 
 The signed release passed package and signature verification. Device testing is still pending. Only download recordings you have permission to save. Optional torrents expose your IP address to peers.
 
@@ -33,7 +41,7 @@ The original screenshots and store assets describe Voice. They do not verify thi
 ## Build and verification
 
 Use the included Gradle wrapper and the Android SDK versions in gradle/libs.versions.toml.
-The free build uses the foss flavor. For this release use `./gradlew :app:assembleFossRelease -Pvoice.versionCode=5 -Pvoice.versionName=2.0 -Pvoice.warningsAsErrors=false`. The debug task is `:app:assembleFossDebug`.
+The free build uses the foss flavor. For this release use `./gradlew :app:assembleFossRelease -Pvoice.versionCode=6 -Pvoice.versionName=2.0.1 -Pvoice.warningsAsErrors=false`. The debug task is `:app:assembleFossDebug`.
 The application ID is app.voxlo.voicebridge. The debug build cannot update a release with a different signing key.
 No private signing keys are included. The torrent engine targets ARM devices.
 Test new installs and upgrades separately. Verify folder selection, completed downloads, scanning, playback,
