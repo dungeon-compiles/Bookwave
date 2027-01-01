@@ -17,17 +17,32 @@ public class DiscoverTest {
   @Test public void libraryDownloadOpensDiscover() {
     Application context=RuntimeEnvironment.getApplication();
     context.getSharedPreferences("vox",0).edit().putBoolean("asked",true).putInt("scope",7).putBoolean("art",false).putBoolean("src7",true).commit();
+    var sources = context.getSharedPreferences("vox",0).edit();
+    for (int k=0;k<Catalog.names.length;k++) sources.putBoolean("src"+k,false);
+    sources.commit();
     Intent i = new Intent().setClassName(context,"app.voxlo.voicebridge.Home");
     assertNotNull(i.resolveActivity(context.getPackageManager()));
     try(var controller=Robolectric.buildActivity(Home.class,i).setup()){
       Home h=controller.get();
       assertEquals(0,h.page);
-      h.display(new Catalog.Book("Meditations","LibriVox · Marcus Aurelius","ia:meditations_0708_librivox"),0);
+      Catalog.Book book = new Catalog.Book("Meditations","LibriVox · Marcus Aurelius","ia:meditations_0708_librivox");
+      h.append(java.util.Collections.singletonList(book), 0);
+      assertFalse(h.grid);
+      android.view.ViewGroup row = (android.view.ViewGroup) h.items.getChildAt(0);
+      android.view.View download = row.getChildAt(row.getChildCount() - 1);
+      assertEquals("Download Meditations", download.getContentDescription());
+      assertTrue(download.performClick());
+      android.app.AlertDialog dialog = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+      assertTrue(dialog.isShowing());
+      dialog.dismiss();
       for(int id : new int[]{voice.app.R.drawable.ui_head,voice.app.R.drawable.ui_globe,
           voice.app.R.drawable.ui_link,voice.app.R.drawable.ui_settings,voice.app.R.drawable.ui_search}) {
         assertNotNull(h.getDrawable(id));
       }
       h.layoutSwitch.performClick();
+      assertTrue(h.grid);
+      assertEquals("Switch to list", h.layoutSwitch.getContentDescription());
+      assertEquals(1, h.results.size());
       h.show(1);
       h.show(3);
     }

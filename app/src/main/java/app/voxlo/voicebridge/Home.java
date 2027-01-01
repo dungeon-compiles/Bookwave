@@ -35,7 +35,7 @@ public class Home extends Activity {
 
   void applyPalette() {
     theme = p.getInt("theme", 0);
-    grid = p.getBoolean("grid", true);
+    grid = p.getBoolean("grid", false);
     if (theme == 0) return;
     setTheme(android.R.style.Theme_Material_NoActionBar);
     ink = 0xfff0f1f5;
@@ -72,15 +72,50 @@ public class Home extends Activity {
         pill(Color.WHITE, radius));
   }
 
-  TextView action(LinearLayout parent, int icon, String name, int bg, int fg, Runnable tap) {
-    TextView v = button(parent, "", bg, fg, tap);
+  private Typeface literary;
+
+  private void bookType(TextView label) {
+    if (literary == null) literary = getResources().getFont(voice.core.ui.R.font.literata);
+    label.setTypeface(literary);
+    label.setIncludeFontPadding(false);
+  }
+
+  private int surface() {
+    return theme == 2 ? 0xff17191e : theme == 1 ? 0xff303238 : 0xffeef1f8;
+  }
+
+  private RippleDrawable grouped(boolean first, boolean last) {
+    float a = dp(first ? 22 : 4), b = dp(last ? 22 : 4);
+    GradientDrawable fill = pill(surface(), 0);
+    fill.setCornerRadii(new float[] {a,a,a,a,b,b,b,b});
+    return new RippleDrawable(android.content.res.ColorStateList.valueOf(
+        (blue & 0xffffff) | 0x30000000), fill, null);
+  }
+
+  private TextView tool(LinearLayout parent, int icon, String name, Runnable tap) {
+    TextView v = button(parent, "", Color.TRANSPARENT, dim, tap);
     v.setContentDescription(name);
     v.setTooltipText(name);
-    v.setCompoundDrawables(glyph(icon, fg, 22), null, null, null);
-    v.setMinHeight(0);
-    pad(v, 10, 10);
-    v.setLayoutParams(new LinearLayout.LayoutParams(dp(42), dp(42)));
+    v.setCompoundDrawablesRelative(glyph(icon, dim, 24), null, null, null);
+    pad(v, 12, 0);
+    v.setLayoutParams(new LinearLayout.LayoutParams(dp(48), dp(48)));
     return v;
+  }
+
+  private void bookAction(LinearLayout parent, int icon, String name, Runnable tap) {
+    TextView v = tool(parent, icon, name, tap);
+    Drawable shape = getDrawable(R.drawable.ui_bloom).mutate();
+    shape.setTint(theme == 0 ? 0xffd7e3ff : 0xffadc7ff);
+    v.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x440e3168),
+        new InsetDrawable(shape, dp(2)), null));
+    pad(v, 12, 0);
+    v.setCompoundDrawablesRelative(glyph(icon, 0xff113363, 24), null, null, null);
+    v.setOnTouchListener((view, event) -> {
+      float size = event.getActionMasked() == MotionEvent.ACTION_DOWN ? 0.91f : 1f;
+      if (event.getActionMasked() != MotionEvent.ACTION_MOVE)
+        view.animate().scaleX(size).scaleY(size).setDuration(120).start();
+      return false;
+    });
   }
 
   void appear(View v, boolean scale) {
@@ -126,7 +161,6 @@ public class Home extends Activity {
     GradientDrawable g = new GradientDrawable();
     g.setCornerRadius(dp(r));
     g.setColor(c);
-    if (theme == 2 && c == Color.BLACK) g.setStroke(dp(1), 0xff383b44);
     return g;
   }
 
@@ -255,54 +289,58 @@ public class Home extends Activity {
     boolean changed = root.getChildCount() > 0 && page != n;
     page = n;
     root.removeAllViews();
-    LinearLayout top = box(root, true);
-    pad(top, 18, 10);
-    ImageView icon = new ImageView(this);
-    icon.setImageDrawable(glyph(R.drawable.ui_wave, blue, 28));
-    top.addView(icon, dp(28), dp(28));
-    TextView brand = txt(top, "  Bookwave", 21, ink, true);
-    brand.setSingleLine();
-    brand.setAutoSizeTextTypeUniformWithConfiguration(
-        12, 21, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-    flex(brand);
-    symbol(button(top, "Library", mint, ink, this::launch), R.drawable.ui_head, ink);
+    if (n != 0) {
+      LinearLayout top = box(root, true);
+      pad(top, 18, 10);
+      ImageView icon = new ImageView(this);
+      icon.setImageDrawable(glyph(R.drawable.ui_wave, blue, 28));
+      top.addView(icon, dp(28), dp(28));
+      TextView brand = txt(top, "  Bookwave", 21, ink, true);
+      brand.setSingleLine();
+      brand.setAutoSizeTextTypeUniformWithConfiguration(
+          12, 21, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+      flex(brand);
+      symbol(button(top, "Library", mint, ink, this::launch), R.drawable.ui_head, ink);
+    }
     ScrollView scroll = new ScrollView(this);
     root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
     body = box(null, false);
     scroll.addView(body);
-    pad(body, 18, 4);
+    pad(body, n == 0 ? 8 : 18, 4);
     if (changed) appear(scroll, false);
-    nav = box(root, true);
-    nav.setBackgroundColor(bar);
-    pad(nav, 0, 9);
-    int[] icons = {
-      R.drawable.ui_search, R.drawable.ui_down, R.drawable.ui_library, R.drawable.ui_settings
-    };
-    for (int i = 0; i < 4; i++) {
-      int j = i;
-      LinearLayout dest = box(nav, false);
-      flex(dest);
-      dest.setGravity(Gravity.CENTER);
-      dest.setFocusable(true);
-      dest.setSelected(i == n);
-      dest.setBackground(ripple(bar, 28));
-      dest.setOnClickListener(
-          v -> {
-            if (j == 2) launch();
-            else show(j);
-          });
-      ImageView mark = new ImageView(this);
-      mark.setImageDrawable(glyph(icons[i], i == n ? ink : dim, 22));
-      mark.setScaleType(ImageView.ScaleType.CENTER);
-      if (i == n) mark.setBackground(pill(mint, 24));
-      dest.addView(mark, dp(60), dp(32));
-      if (changed && i == n) appear(mark, true);
-      space(dest, 4);
-      TextView label = txt(dest, labels[i], 12, i == n ? ink : dim, true);
-      label.setGravity(Gravity.CENTER);
-      label.setSingleLine();
-      label.setAutoSizeTextTypeUniformWithConfiguration(
-          9, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+    if (n != 0) {
+      nav = box(root, true);
+      nav.setBackgroundColor(bar);
+      pad(nav, 0, 9);
+      int[] icons = {
+        R.drawable.ui_search, R.drawable.ui_down, R.drawable.ui_library, R.drawable.ui_settings
+      };
+      for (int i = 0; i < 4; i++) {
+        int j = i;
+        LinearLayout dest = box(nav, false);
+        flex(dest);
+        dest.setGravity(Gravity.CENTER);
+        dest.setFocusable(true);
+        dest.setSelected(i == n);
+        dest.setBackground(ripple(bar, 28));
+        dest.setOnClickListener(
+            v -> {
+              if (j == 2) launch();
+              else show(j);
+            });
+        ImageView mark = new ImageView(this);
+        mark.setImageDrawable(glyph(icons[i], i == n ? ink : dim, 22));
+        mark.setScaleType(ImageView.ScaleType.CENTER);
+        if (i == n) mark.setBackground(pill(mint, 24));
+        dest.addView(mark, dp(60), dp(32));
+        if (changed && i == n) appear(mark, true);
+        space(dest, 4);
+        TextView label = txt(dest, labels[i], 12, i == n ? ink : dim, true);
+        label.setGravity(Gravity.CENTER);
+        label.setSingleLine();
+        label.setAutoSizeTextTypeUniformWithConfiguration(
+            9, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+      }
     }
     if (n == 0) discover();
     else {
@@ -479,7 +517,7 @@ public class Home extends Activity {
         dim,
         false);
     a = card(body);
-    txt(a, "Bookwave 2.0.1", 18, ink, true);
+    txt(a, "Bookwave 2.0.2", 18, ink, true);
     space(a, 8);
     txt(
         a,
@@ -635,7 +673,7 @@ public class Home extends Activity {
           say("History cleared. Your audio files are unchanged.");
         });
     space(body, 6);
-    txt(body, "Bookwave   /   2.0.1   ·   Independent build", 12, dim, false);
+    txt(body, "Bookwave   /   2.0.2   ·   Independent build", 12, dim, false);
   }
 
   boolean enabled(int k) {
@@ -768,14 +806,15 @@ public class Home extends Activity {
   }
 
   void suggestion(LinearLayout panel, Book b, int k) {
+    space(panel, 4);
     LinearLayout tile = box(panel, true);
-    tile.setBackground(ripple(paper, 16));
+    tile.setBackground(ripple(surface(), 18));
     tile.setFocusable(true);
-    pad(tile, 4, 9);
+    pad(tile, 10, 10);
     tile.addView(new Cover(this, b), dp(46), dp(46));
     LinearLayout text = box(tile, false);
     flex(text);
-    pad(text, 14, 0);
+    pad(text, 12, 0);
     caption(text, b, false, true);
     ImageView arrow = new ImageView(this);
     arrow.setImageDrawable(glyph(R.drawable.ui_arrow, dim, 19));
@@ -889,17 +928,22 @@ public class Home extends Activity {
     String by = parts.length > 1 ? parts[1] : "";
     String sub = by.isEmpty() ? b.source : big ? by : by + " · " + parts[0];
     TextView t = txt(parent, b.title, small ? 15 : 16, ink, true);
+    bookType(t);
     t.setMaxLines(2);
     t.setEllipsize(android.text.TextUtils.TruncateAt.END);
     space(parent, 3);
     TextView a = txt(parent, sub, small ? 13 : 14, dim, false);
+    bookType(a);
     a.setMaxLines(2);
     a.setEllipsize(android.text.TextUtils.TruncateAt.END);
   }
 
   void layoutLabel() {
-    layoutSwitch.setText(grid ? "List" : "Grid");
-    symbol(layoutSwitch, grid ? R.drawable.ui_list : R.drawable.ui_grid, blue);
+    String label = grid ? "Switch to list" : "Switch to grid";
+    layoutSwitch.setContentDescription(label);
+    layoutSwitch.setTooltipText(label);
+    layoutSwitch.setCompoundDrawablesRelative(
+        glyph(grid ? R.drawable.ui_list : R.drawable.ui_grid, dim, 24), null, null, null);
   }
 
   void display(Book b, int index) {
@@ -926,10 +970,14 @@ public class Home extends Activity {
       }
       tile = (LinearLayout) shelf.getChildAt((index % cols) * 2);
     } else {
+      if (index > 0) {
+        items.getChildAt(items.getChildCount() - 1).setBackground(grouped(index == 1, false));
+        space(items, 2);
+      }
       tile = box(items, true);
-      pad(tile, 0, 10);
+      pad(tile, 10, 12);
     }
-    tile.setBackground(ripple(paper, 16));
+    tile.setBackground(grid ? ripple(Color.TRANSPARENT, 18) : grouped(index == 0, true));
     tile.setOnClickListener(v -> run.run());
     tile.setOnLongClickListener(
         v -> {
@@ -945,16 +993,15 @@ public class Home extends Activity {
           return true;
         });
     Cover art = new Cover(this, b);
-    int icon = webOnly ? R.drawable.ui_open : R.drawable.ui_down;
+    int icon = webOnly ? R.drawable.ui_open : voice.core.ui.R.drawable.ic_download;
     String desc = (webOnly ? "Open " : "Download ") + b.title;
     if (grid) {
       FrameLayout frame = new FrameLayout(this);
       tile.addView(frame, -1, -2);
       frame.addView(art, -1, -2);
       LinearLayout dock = box(null, false);
-      dock.setBackground(pill(paper, 28));
-      pad(dock, 3, 3);
-      action(dock, icon, desc, blue, paper, run);
+      pad(dock, 5, 5);
+      bookAction(dock, icon, desc, run);
       frame.addView(dock, new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END));
       space(tile, 9);
       caption(tile, b, true, false);
@@ -962,18 +1009,20 @@ public class Home extends Activity {
       tile.addView(art, dp(64), dp(64));
       LinearLayout text = box(tile, false);
       flex(text);
-      pad(text, 14, 0);
+      pad(text, 12, 0);
       caption(text, b, false, false);
-      action(tile, icon, desc, mint, ink, run);
+      bookAction(tile, icon, desc, run);
     }
   }
 
   void discover() {
     LinearLayout head = box(body, false);
-    LinearLayout row = box(head, true);
+    LinearLayout toolbar = box(head, true);
+    LinearLayout row = box(toolbar, true);
+    flex(row);
     row.setBackground(pill(white, 32));
-    pad(row, 6, 6);
-    action(row, R.drawable.ui_search, "Search", white, dim, this::find);
+    pad(row, 0, 4);
+    tool(row, voice.core.ui.R.drawable.ic_search, "Search", this::find);
     field = new EditText(this);
     field.setSingleLine();
     field.setHint("Title or author");
@@ -982,7 +1031,7 @@ public class Home extends Activity {
     field.setHintTextColor(dim);
     field.setBackground(null);
     field.setTextSize(16);
-    pad(field, 4, 6);
+    pad(field, 2, 6);
     row.addView(field);
     flex(field);
     field.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
@@ -991,17 +1040,13 @@ public class Home extends Activity {
           find();
           return true;
         });
-    TextView clear =
-        action(
-            row,
-            R.drawable.ui_close,
-            "Clear search",
-            white,
-            dim,
-            () -> {
-              field.setText("");
-              find();
-            });
+    TextView clear = tool(row, R.drawable.ui_close, "Clear search", () -> {
+      field.setText("");
+      find();
+    });
+    tool(toolbar, voice.core.ui.R.drawable.ic_download, "Downloads", () -> show(1));
+    tool(toolbar, R.drawable.ui_library, "Library", this::launch);
+    tool(toolbar, voice.core.ui.R.drawable.ic_settings, "Download settings", () -> show(3));
     clear.setVisibility(query.isEmpty() ? View.GONE : View.VISIBLE);
     LinearLayout suggestions = box(head, false);
     autocomplete(suggestions);
@@ -1009,7 +1054,9 @@ public class Home extends Activity {
     symbol(searchAll, R.drawable.ui_search, blue);
     searchAll.setVisibility(View.GONE);
     space(head, 12);
-    LinearLayout controls = box(body, true);
+    LinearLayout pageContent = box(body, false);
+    pad(pageContent, 8, 0);
+    LinearLayout controls = box(pageContent, true);
     int selected = scope();
     TextView scopeButton =
         button(
@@ -1024,24 +1071,22 @@ public class Home extends Activity {
     scopeButton.setEllipsize(android.text.TextUtils.TruncateAt.END);
     flex(scopeButton);
     controls.addView(new Space(this), dp(8), 1);
-    symbol(button(controls, "Add link", white, blue, this::link), R.drawable.ui_link, blue);
-    controls.addView(new Space(this), dp(8), 1);
-    action(controls, R.drawable.ui_globe, "Web directory", white, ink, this::directory);
-    space(body, 14);
-    LinearLayout content = box(body, false);
+    TextView linkButton = button(controls, "Add link", mint, theme == 0 ? ink : 0xffdce8ff, this::link);
+    symbol(linkButton, R.drawable.ui_link, linkButton.getCurrentTextColor());
+    linkButton.setMinHeight(dp(48));
+    scopeButton.setMinHeight(dp(48));
+    tool(controls, R.drawable.ui_globe, "Web directory", this::directory);
+    space(pageContent, 18);
+    LinearLayout content = box(pageContent, false);
     if (!p.contains("tree")) {
       button(content, "Choose download folder", mint, ink, this::choose);
       space(content, 10);
     }
     LinearLayout title = box(content, true);
-    heading = txt(title, query.isEmpty() ? "Discover" : "Search results", 24, ink, false);
+    heading = txt(title, query.isEmpty() ? "Discover" : "Search results", 30, ink, false);
+    bookType(heading);
     flex(heading);
-    layoutSwitch =
-        button(
-            title,
-            "",
-            paper,
-            blue,
+    layoutSwitch = tool(title, R.drawable.ui_grid, "Change layout",
             () -> {
               grid = !grid;
               p.edit().putBoolean("grid", grid).apply();
@@ -1051,8 +1096,8 @@ public class Home extends Activity {
               appear(items, false);
             });
     layoutLabel();
-    hint = txt(content, "", 13, dim, false);
-    space(content, 8);
+    hint = txt(content, "", 15, dim, false);
+    space(content, 18);
     items = box(content, false);
     field.addTextChangedListener(
         new android.text.TextWatcher() {

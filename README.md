@@ -1,8 +1,8 @@
-# Bookwave 2.0.1
+# Bookwave 2.0.2
 
 **Search, download and listen to audiobooks in one free Android app.** Use Discover to search free sources, download recordings into your library and listen offline with bookmarks and a sleep timer. No separate player or Bookwave account is required.
 
-**[Download Bookwave 2.0.1 for Android](https://github.com/dungeon-compiles/Bookwave/releases/download/v2.0.1/Bookwave-2.0.1.apk)** · [Release notes and checksum](https://github.com/dungeon-compiles/Bookwave/releases/tag/v2.0.1) · [2.0.1 source](https://github.com/dungeon-compiles/Bookwave/tree/bookwave-2.0)
+**[Download Bookwave 2.0.2 for Android](https://github.com/dungeon-compiles/Bookwave/releases/download/v2.0.2/Bookwave-2.0.2.apk)** · [Release notes and checksum](https://github.com/dungeon-compiles/Bookwave/releases/tag/v2.0.2) · [2.0.2 source](https://github.com/dungeon-compiles/Bookwave/tree/bookwave-2.0)
 
 ## From search to playback
 
@@ -41,7 +41,7 @@ The original screenshots and store assets describe Voice. They do not verify thi
 ## Build and verification
 
 Use the included Gradle wrapper and the Android SDK versions in gradle/libs.versions.toml.
-The free build uses the foss flavor. For this release use `./gradlew :app:assembleFossRelease -Pvoice.versionCode=6 -Pvoice.versionName=2.0.1 -Pvoice.warningsAsErrors=false`. The debug task is `:app:assembleFossDebug`.
+The free build uses the foss flavor. For this release use `./gradlew :app:assembleFossRelease -Pvoice.versionCode=7 -Pvoice.versionName=2.0.2 -Pvoice.warningsAsErrors=false`. The debug task is `:app:assembleFossDebug`.
 The application ID is app.voxlo.voicebridge. The debug build cannot update a release with a different signing key.
 No private signing keys are included. The torrent engine targets ARM devices.
 Test new installs and upgrades separately. Verify folder selection, completed downloads, scanning, playback,
