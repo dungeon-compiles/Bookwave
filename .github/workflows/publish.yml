@@ -1,0 +1,37 @@
+name: Publish Bookwave 2.0.2
+on:
+  push:
+    branches: [publish-v2.0.2]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'dungeon-compiles/Bookwave'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify package and reconstruct matching source
+        run: |
+          set -euo pipefail
+          cat package.* > Bookwave-2.0.2.zip
+          echo '573124f910cf1ff3792532716f0e8bdd8725262536389f2bb1fd63686ffb3a2a  Bookwave-2.0.2.zip' | sha256sum -c -
+          unzip -q Bookwave-2.0.2.zip Bookwave-2.0.2.apk
+          echo 'c74b48e1438c1d433839c60d808e8ffbcca0d174be0f4192e48e4d8aba0a0600  Bookwave-2.0.2.apk' | sha256sum -c -
+          git fetch origin bookwave-2.0
+          test "$(git rev-parse FETCH_HEAD)" = 5c7777b8cd1333aa524e063077f431c9cf9a57a1
+          git worktree add --detach ../fixed FETCH_HEAD
+          gzip -dc fix.gz | git -C ../fixed apply --whitespace=nowarn
+          cp README.md ../fixed/
+          git -C ../fixed add -A
+          test "$(git -C ../fixed write-tree)" = ed68aa6e77d9f8db898f63fc721c5a1d24cf280f
+          git -C ../fixed -c user.name=Bookwave -c user.email=bookwave@users.noreply.github.com commit -qm 'Match Discover controls and typography to the Bookwave library'
+      - name: Publish source and signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          source_commit=$(git -C ../fixed rev-parse HEAD)
+          git push origin "$source_commit:refs/heads/bookwave-2.0"
+          gh release create v2.0.2 Bookwave-2.0.2.apk Bookwave-2.0.2.zip --target "$source_commit" --title 'Bookwave 2.0.2 — Material Discover' --notes-file notes.md
+          gh release view v2.0.2 --json url,assets,isDraft,isPrerelease
