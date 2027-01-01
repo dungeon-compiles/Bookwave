@@ -48,7 +48,13 @@ public class Home extends Activity {
   }
 
   Drawable glyph(int id, int color, int size) {
-    Drawable d = getDrawable(id).mutate();
+    Drawable d;
+    try {
+      d = getDrawable(id).mutate();
+    } catch (android.content.res.Resources.NotFoundException | IllegalArgumentException e) {
+      android.util.Log.w("Bookwave", "Icon unavailable " + id, e);
+      d = getDrawable(android.R.drawable.ic_menu_more).mutate();
+    }
     d.setTint(color);
     d.setBounds(0, 0, dp(size), dp(size));
     return d;
@@ -197,12 +203,13 @@ public class Home extends Activity {
             v.setPadding(z.left, z.top, z.right, z.bottom);
             return i;
           });
+    if (getIntent().hasExtra("search")) query = getIntent().getStringExtra("search");
     if (b != null) {
       query = b.getString("q", "");
       if (b.containsKey("url"))
         pending = new Book(b.getString("title"), b.getString("source"), b.getString("url"));
     }
-    show(b == null ? (getIntent().getBooleanExtra("downloads", false) ? 1 : 0) : b.getInt("page"));
+    show(b == null ? initialPage(getIntent()) : b.getInt("page"));
     if (Build.VERSION.SDK_INT >= 33 && !p.getBoolean("asked", false)) {
       p.edit().putBoolean("asked", true).apply();
       requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 8);
@@ -222,7 +229,14 @@ public class Home extends Activity {
 
   protected void onNewIntent(Intent i) {
     super.onNewIntent(i);
-    show(1);
+    setIntent(i);
+    if (i.hasExtra("search")) query = i.getStringExtra("search");
+    show(initialPage(i));
+  }
+
+  private int initialPage(Intent i) {
+    if (i.getBooleanExtra("settings", false)) return 3;
+    return i.getBooleanExtra("downloads", false) ? 1 : 0;
   }
 
   protected void onDestroy() {
@@ -465,7 +479,7 @@ public class Home extends Activity {
         dim,
         false);
     a = card(body);
-    txt(a, "Bookwave 2.0", 18, ink, true);
+    txt(a, "Bookwave 2.0.1", 18, ink, true);
     space(a, 8);
     txt(
         a,
@@ -621,7 +635,7 @@ public class Home extends Activity {
           say("History cleared. Your audio files are unchanged.");
         });
     space(body, 6);
-    txt(body, "Bookwave   /   2.0   ·   Independent build", 12, dim, false);
+    txt(body, "Bookwave   /   2.0.1   ·   Independent build", 12, dim, false);
   }
 
   boolean enabled(int k) {

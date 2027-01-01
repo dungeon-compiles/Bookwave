@@ -53,7 +53,7 @@ private fun OnboardingWelcome(
     title = stringResource(StringsR.string.onboarding_welcome_title),
     subtitle = stringResource(StringsR.string.onboarding_welcome_subtitle),
     hero = { clock ->
-      VoiceIcon(clock = clock, modifier = Modifier.fillMaxSize())
+      BookwaveIcon(clock = clock, modifier = Modifier.fillMaxSize())
     },
     details = {
       if (viewState.askForAnalytics) {

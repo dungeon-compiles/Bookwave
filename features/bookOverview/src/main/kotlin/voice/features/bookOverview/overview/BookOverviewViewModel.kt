@@ -73,7 +73,6 @@ import voice.features.bookOverview.select.SelectionViewState
 import voice.features.bookOverview.select.of
 import voice.features.bookOverview.stats.WeekListening
 import voice.features.bookOverview.support.SupportCard
-import voice.features.bookOverview.support.SupportCardOffer
 import voice.features.bookOverview.survey.Survey
 import voice.navigation.Destination
 import voice.navigation.Navigator
@@ -182,16 +181,6 @@ class BookOverviewViewModel(
     }
       .collectAsState(initial = null)
       .value
-    val hasSurvey = remember {
-      survey.url().map { it != null }
-    }
-      .collectAsState(initial = null)
-      .value
-    val supportCardOffer = remember {
-      supportCard.offer()
-    }
-      .collectAsState(initial = null)
-      .value
     val showHiddenBooks = remember {
       showHiddenBooksStore.data
     }
@@ -217,8 +206,6 @@ class BookOverviewViewModel(
         hasFolders == null ||
         hasFreeBooks == null ||
         inFreeBooksTest == null ||
-        hasSurvey == null ||
-        supportCardOffer == null ||
         showHiddenBooks == null ||
         showNotDownloadedBooks == null ||
         grouping == null ||
@@ -268,17 +255,9 @@ class BookOverviewViewModel(
       if (showEmptyLibrary) emptyLibraryTracker.track()
     }
 
-    // product: adding books comes first
-    val showSurveyCard = hasSurvey && !showEmptyLibrary
-    val supportCardHours =
-      (supportCardOffer as? SupportCardOffer.Now)?.hoursListened?.takeIf {
-        !showEmptyLibrary && !showSurveyCard
-      }
-    val showSupportCard = supportCardHours != null
-    LaunchedEffect(showSupportCard) {
-      if (showSupportCard) supportCard.shown()
-    }
-
+    // This distribution does not solicit donations or surveys for the upstream app.
+    val showSurveyCard = false
+    val supportCardHours: Int? = null
     val layoutMode =
       when (gridMode) {
         GridMode.LIST -> BookOverviewLayoutMode.List

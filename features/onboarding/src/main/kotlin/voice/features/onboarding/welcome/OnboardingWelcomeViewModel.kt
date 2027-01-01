@@ -36,7 +36,7 @@ class OnboardingWelcomeViewModel(
   }
 
   fun onPrivacyPolicyClick() {
-    navigator.goTo(Destination.Website("https://voice.woitaschek.de/privacy-policy"))
+    navigator.goTo(Destination.Website("https://github.com/dungeon-compiles/Bookwave/blob/bookwave-2.0/PRIVACY.md"))
   }
 
   private fun start(analyticsConsent: Boolean) {

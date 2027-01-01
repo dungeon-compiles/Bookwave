@@ -144,11 +144,32 @@ private fun LazyListScope.sections(
     }
   }
   section("bookwave") { modifier ->
+    val context = androidx.compose.ui.platform.LocalContext.current
     val uri = androidx.compose.ui.platform.LocalUriHandler.current
-    androidx.compose.material3.TextButton(
+    fun open(page: String) {
+      context.startActivity(
+        android.content.Intent().setClassName(context, "app.voxlo.voicebridge.Home")
+          .putExtra(page, true),
+      )
+    }
+    SettingsIsland(
       modifier = modifier,
-      onClick = { uri.openUri("https://github.com/dungeon-compiles/Bookwave") },
-    ) { androidx.compose.material3.Text("Bookwave on GitHub ↗") }
+      title = "Bookwave",
+      containerColor = MaterialTheme.colorScheme.primaryContainer,
+    ) {
+      IslandRow("Discover audiobooks", { open("discover") }, {
+        Icon(painterResource(UiR.drawable.ic_search), null)
+      })
+      IslandRow("Downloads", { open("downloads") }, {
+        Icon(painterResource(UiR.drawable.ic_download), null)
+      })
+      IslandRow("Download settings", { open("settings") }, {
+        Icon(painterResource(UiR.drawable.ic_settings), null)
+      })
+      IslandRow("Bookwave on GitHub", { uri.openUri("https://github.com/dungeon-compiles/Bookwave") }, {
+        Icon(painterResource(UiR.drawable.ic_bookwave), null)
+      })
+    }
   }
   section("library") { modifier ->
     LibrarySection(
@@ -160,14 +181,6 @@ private fun LazyListScope.sections(
       onFoldersClick = listener::openFolderPicker,
       onAudiobookshelfClick = listener::openAudiobookshelf,
       onUseGridChange = listener::setUseGrid,
-    )
-  }
-  section("support") { modifier ->
-    SupportCard(
-      modifier = modifier,
-      badge = viewState.supporterBadge,
-      supporterSince = viewState.supporterSince,
-      onClick = listener::openSupportVoice,
     )
   }
   section("appearance") { modifier ->

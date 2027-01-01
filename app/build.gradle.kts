@@ -46,7 +46,7 @@ android {
 
   defaultConfig {
     applicationId = "app.voxlo.voicebridge"
-    versionName = providers.gradleProperty("voice.versionName").orNull ?: "2.0"
+    versionName = providers.gradleProperty("voice.versionName").orNull ?: "2.0.1"
     // format: F-Droid replaces the next line with sed, keep it on one line.
     versionCode =
       providers.gradleProperty("voice.versionCode").orNull?.toInt() ?: localVersionCode.get()

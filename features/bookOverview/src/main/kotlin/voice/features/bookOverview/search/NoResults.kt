@@ -82,6 +82,15 @@ internal fun NoResults(
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       textAlign = TextAlign.Center,
     )
+    val context = androidx.compose.ui.platform.LocalContext.current
+    FilledTonalButton(onClick = {
+      context.startActivity(
+        android.content.Intent().setClassName(context, "app.voxlo.voicebridge.Home")
+          .putExtra("search", viewState.query),
+      )
+    }) {
+      Text("Search in Discover")
+    }
     FilledTonalButton(onClick = onFoldersClick) {
       Icon(
         painter = painterResource(UiR.drawable.ic_folder),

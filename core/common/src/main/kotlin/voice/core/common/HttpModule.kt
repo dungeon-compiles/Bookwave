@@ -18,7 +18,7 @@ object HttpModule {
   fun okHttpClient(appInfoProvider: AppInfoProvider): OkHttpClient {
     // format: Wikimedia blocks the default user agent of OkHttp and asks for a version and a
     // contact
-    val userAgent = "Voice/${appInfoProvider.versionName} (https://github.com/PaulWoitaschek/Voice)"
+    val userAgent = "Bookwave/${appInfoProvider.versionName} (https://github.com/dungeon-compiles/Bookwave)"
     return OkHttpClient.Builder()
       .addInterceptor { chain ->
         chain.proceed(chain.request().newBuilder().header("User-Agent", userAgent).build())

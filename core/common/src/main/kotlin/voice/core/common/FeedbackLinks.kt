@@ -1,22 +1,13 @@
 package voice.core.common
 
-import android.os.Build
-import androidx.core.net.toUri
+import android.net.Uri
 
 object FeedbackLinks {
+  const val PROJECT = "https://github.com/dungeon-compiles/Bookwave"
+  const val QUESTIONS = "$PROJECT/issues"
+  const val IDEAS = "$QUESTIONS/new?title=Feature%20request%3A%20"
+  const val FAQ = "$PROJECT/blob/bookwave-2.0/README.md#faq"
 
-  const val QUESTIONS = "https://github.com/PaulWoitaschek/Voice/discussions/categories/q-a"
-  const val IDEAS = "https://github.com/PaulWoitaschek/Voice/discussions/categories/ideas"
-  const val FAQ = "https://voice.woitaschek.de/faq/"
-
-  fun bugReport(versionName: String): String {
-    return "https://github.com/PaulWoitaschek/Voice/issues/new"
-      .toUri()
-      .buildUpon()
-      .appendQueryParameter("template", "bug.yml")
-      .appendQueryParameter("version", versionName)
-      .appendQueryParameter("androidversion", Build.VERSION.SDK_INT.toString())
-      .appendQueryParameter("device", Build.MODEL)
-      .toString()
-  }
+  fun bugReport(versionName: String): String =
+    "$QUESTIONS/new?title=" + Uri.encode("Bookwave $versionName – ")
 }

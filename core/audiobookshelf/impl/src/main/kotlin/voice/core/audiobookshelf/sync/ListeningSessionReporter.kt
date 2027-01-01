@@ -177,14 +177,14 @@ internal class ListeningSessionReporter(
     return StartSessionRequest(
       deviceInfo =
         DeviceInfo(
-          clientName = "Voice",
+          clientName = "Bookwave",
           clientVersion = appInfoProvider.versionName,
           manufacturer = Build.MANUFACTURER,
           model = Build.MODEL,
           sdkVersion = Build.VERSION.SDK_INT,
           deviceId = deviceId(),
         ),
-      mediaPlayer = "Voice",
+      mediaPlayer = "Bookwave",
       forceDirectPlay = true,
       forceTranscode = false,
       supportedMimeTypes = SUPPORTED_MIME_TYPES,

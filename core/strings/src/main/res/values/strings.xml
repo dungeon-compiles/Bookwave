@@ -22,13 +22,13 @@
     <!-- Example address shown in the empty server address field. -->
     <string name="audiobookshelf.login.address.placeholder" translatable="false">audiobooks.example.com</string>
     <!-- Explains on the first step of connecting what an Audiobookshelf server brings: its books, and the listening position kept the same on all devices. -->
-    <string name="audiobookshelf.login.address.subtitle">Listen to the books on your own server. Voice keeps your place in step with your other devices.</string>
+    <string name="audiobookshelf.login.address.subtitle">Listen to the books on your own server. Bookwave keeps your place in step with your other devices.</string>
     <!-- Title of the first step of connecting an Audiobookshelf server, a self-hosted audiobook server. Audiobookshelf is a product name. -->
     <string name="audiobookshelf.login.address.title">Connect Audiobookshelf</string>
     <!-- Primary action on the sign in step, signs in with the username and password. -->
     <string name="audiobookshelf.login.credentials.action">Sign in</string>
     <!-- Shown instead of the username and password when the server only allows signing in through single sign-on (OpenID). -->
-    <string name="audiobookshelf.login.credentials.no_password">This server only allows single sign-on, which Voice can\'t do yet. Ask whoever runs it to turn on signing in with a password.</string>
+    <string name="audiobookshelf.login.credentials.no_password">This server only allows single sign-on, which Bookwave can\'t do yet. Ask whoever runs it to turn on signing in with a password.</string>
     <!-- Subtitle of the sign in step. %s is the address of the server, like audiobooks.example.com. -->
     <string name="audiobookshelf.login.credentials.subtitle">Use your account on %s.</string>
     <!-- Title of the step where the listener signs in to the Audiobookshelf server. -->
@@ -40,13 +40,13 @@
     <!-- Error under the password field when signing in failed for an unknown reason. -->
     <string name="audiobookshelf.login.error.failed">Signing in didn\'t work. Try again.</string>
     <!-- Error under the server address when nothing at that address answered like an Audiobookshelf server. Many servers are only reachable at home or over a VPN. -->
-    <string name="audiobookshelf.login.error.not_found">Voice can\'t reach an Audiobookshelf server there. Are you on the right network?</string>
+    <string name="audiobookshelf.login.error.not_found">Bookwave can\'t reach an Audiobookshelf server there. Are you on the right network?</string>
     <!-- Error under the server address when the server was installed, but its first setup in the web app isn't done. -->
     <string name="audiobookshelf.login.error.not_set_up">This server isn\'t set up yet. Finish the setup in its web app first.</string>
     <!-- Shown under the password when signing in again, after the server declined the stored login, with another account than before. Switching accounts takes a sign out first. -->
     <string name="audiobookshelf.login.error.other_account">That\'s another account. To switch accounts, sign out first.</string>
     <!-- Error under the server address when the server is too old. %s is the version the server runs, like 2.20.0. -->
-    <string name="audiobookshelf.login.error.too_old">Voice needs Audiobookshelf 2.26 or newer. This server runs %s.</string>
+    <string name="audiobookshelf.login.error.too_old">Bookwave needs Audiobookshelf 2.26 or newer. This server runs %s.</string>
     <!-- Error under the password field when the server stopped answering while signing in. -->
     <string name="audiobookshelf.login.error.unreachable">The server stopped answering. Try again in a moment.</string>
     <!-- Primary action on the last step of connecting, adds the books of the chosen libraries to Voice's library. -->
@@ -311,15 +311,15 @@
     <!-- Tip on the add content screen after the listener answered that they can't find their audiobooks. Android 11 and newer don't allow picking the Download folder itself, only folders inside it. Download is the name of the folder on the phone, which is always in English, so keep it untranslated. -->
     <string name="folder.add.help.download">Android doesn\'t let apps open the Download folder itself. Pick a folder inside it.</string>
     <!-- Tip on the add content screen after the listener answered that they have no audiobooks yet. LibriVox is a website with free public domain audiobooks. The name opens it, so keep it written as LibriVox. -->
-    <string name="folder.add.help.no_files">Voice plays audiobook files from your phone. LibriVox has thousands of free ones to download.</string>
+    <string name="folder.add.help.no_files">Bookwave plays audiobook files from your phone. LibriVox has thousands of free ones to download.</string>
     <!-- Tip on the add content screen after the listener answered that their audiobooks are in another app. Audible and Spotify are app names, keep them. MP3 and M4B are file formats. -->
-    <string name="folder.add.help.other_app">Books from apps like Audible or Spotify only play in those apps. Voice plays audiobook files, like MP3 or M4B.</string>
+    <string name="folder.add.help.other_app">Books from apps like Audible or Spotify only play in those apps. Bookwave plays audiobook files, like MP3 or M4B.</string>
     <!-- Text button on the card that asks "Didn't find your audiobooks?" on the add content screen. Opens a short survey in the browser about what kept the listener from adding audiobooks. -->
     <string name="folder.add.help.survey">Tell us more</string>
     <!-- Title of the tips on the add content screen, shown after the system folder picker was closed without a folder. Answer chips below it ask what's in the way. -->
     <string name="folder.add.help.title">Didn\'t find your audiobooks?</string>
     <!-- Text on the add content screen when the device has no system file picker, so tapping Choose a folder or Add a single file instead can't open anything. Happens on reduced Android builds like bike computers. Use the word Android uses for the system picker that opens files and folders. -->
-    <string name="folder.add.no_picker.message">Voice opens your audiobooks through Android\'s file picker. Without it, Voice can\'t open your folders or files.</string>
+    <string name="folder.add.no_picker.message">Bookwave opens your audiobooks through Android\'s file picker. Without it, Bookwave can\'t open your folders or files.</string>
     <!-- Title on the add content screen when the device has no system file picker, so tapping Choose a folder or Add a single file instead can't open anything. -->
     <string name="folder.add.no_picker.title">This device has no file picker</string>
     <!-- Subtitle on the add content screen. Explains that picking a folder works for one book as well as for a whole library. -->
@@ -511,7 +511,7 @@
     <!-- Title of the card on the library screen when no audiobooks were found, for example because the files were moved or deleted. -->
     <string name="library.empty.title">No audiobooks found</string>
     <!-- Message of the card on the library screen when no audiobooks were found. -->
-    <string name="library.empty.message">Voice can\'t find any audiobooks in your folders. Check that the files are still there, or add a folder.</string>
+    <string name="library.empty.message">Bookwave can\'t find any audiobooks in your folders. Check that the files are still there, or add a folder.</string>
     <!-- Button on the library card shown when no audiobooks were found. Opens the audiobook folders screen. -->
     <string name="library.empty.action">Show folders</string>
     <!-- Message on the library screen when it has no books and no folders yet. Two buttons follow: Find free audio series and Choose a folder. -->
@@ -585,7 +585,7 @@
     <!-- Tag on a library search result that matched by its series. %s is the series, followed by the part, e.g. "Harry Potter 1". -->
     <string name="library.search.match.series">Series · %s</string>
     <!-- Hint below the audiobook folders button when the library search finds nothing. -->
-    <string name="library.search.no_results.folders_hint">Not on the list? Its folder may not be added to Voice yet.</string>
+    <string name="library.search.no_results.folders_hint">Already have the files? Add their folder to Bookwave.</string>
     <!-- Explanation when the library search finds nothing. Also shown in the library search before the listener types, when there are no recent searches. -->
     <string name="library.search.no_results.message">Search looks through titles, authors, narrators, series, genres and chapters.</string>
     <!-- Title when the library search finds nothing. %s is what was searched for. -->
@@ -632,7 +632,7 @@
     <!-- Button label for granting the storage permission workaround. -->
     <string name="library.storage_permission_bug.action">Grant permission</string>
     <!-- Message explaining why a storage permission workaround is needed. -->
-    <string name="library.storage_permission_bug.message">For certain devices, a system app is missing the necessary permission to access the external storage. This access is essential for Voice to read your audiobooks.</string>
+    <string name="library.storage_permission_bug.message">For certain devices, a system app is missing the necessary permission to access the external storage. This access is essential for Bookwave to read your audiobooks.</string>
     <!-- Title for the card explaining a required storage permission workaround. -->
     <string name="library.storage_permission_bug.title">Permission required</string>
     <!-- Button on the card in the library that invites to a short survey, and on the card that asks for support after a finished book. Hides the card for good, it isn't offered again. -->
@@ -642,7 +642,7 @@
     <!-- Button on the card in the library that invites to a short survey. Opens the survey in the browser. -->
     <string name="library.survey.open">Take the survey</string>
     <!-- Title of the card in the library that invites to a short survey about Voice. -->
-    <string name="library.survey.title">Help shape Voice</string>
+    <string name="library.survey.title">Help shape Bookwave</string>
     <!-- Listening stats: chip for all the listening Voice counted. -->
     <string name="listening_stats.all_time">All time</string>
     <!-- Listening stats: title of the shelf with the covers of the books finished in the period, next to their number. -->
@@ -672,7 +672,7 @@
     <!-- Listening stats: small tile below a time like "+1h 20m" or "−1h", the change against the same days of the year before the one shown, when that is not the current year. Lowercase, it reads on from the time. -->
     <string name="listening_stats.change.more_year_before">more than the year before</string>
     <!-- Listening stats, All time: since when Voice counts the listening. Before that day, it didn't. %s is a date like "8 October 2026". -->
-    <string name="listening_stats.counts_since">Voice counts since %s.</string>
+    <string name="listening_stats.counts_since">Bookwave counts since %s.</string>
     <!-- Listening stats: below the time listened in a year or in all time. %d is the number of days with listening. -->
     <plurals name="listening_stats.days">
         <item quantity="one">on %d day</item>
@@ -815,23 +815,23 @@
     <!-- Link label for opening the privacy policy from analytics consent. -->
     <string name="onboarding.analytics_consent.action.privacy_policy">Privacy Policy</string>
     <!-- One short line on the onboarding welcome screen, above the buttons to continue with or without analytics. Asks whether the listener shares anonymous usage data and says they can change it in settings. -->
-    <string name="onboarding.analytics_consent.description">Share anonymous usage data to help improve Voice? You can change this in settings.</string>
+    <string name="onboarding.analytics_consent.description">Share anonymous usage data to help improve Bookwave? You can change this in settings.</string>
     <!-- Button label for leaving onboarding and starting playback. -->
     <string name="onboarding.completion.action.start_listening">Start Listening</string>
     <!-- Subtitle on the onboarding completion screen. -->
-    <string name="onboarding.completion.subtitle">Your first audiobook is ready to play. Enjoy your journey with Voice!</string>
+    <string name="onboarding.completion.subtitle">Your first audiobook is ready to play. Enjoy your journey with Bookwave!</string>
     <!-- Title on the onboarding completion screen. -->
     <string name="onboarding.completion.title">You\'re All Set!</string>
     <!-- Subtitle on the onboarding explanation screen. Explains that the user picks a folder and sees the books found in it before adding them. -->
-    <string name="onboarding.explanation.subtitle.folder">Pick the folder with your audiobooks. Voice shows you the books it finds before adding them.</string>
+    <string name="onboarding.explanation.subtitle.folder">Pick the folder with your audiobooks. Bookwave shows you the books it finds before adding them.</string>
     <!-- Title on the onboarding explanation screen. -->
     <string name="onboarding.explanation.title">Your Library, Your Way</string>
     <!-- Button label for starting the onboarding from the welcome screen. -->
     <string name="onboarding.welcome.action.start">Let\'s go</string>
     <!-- Subtitle on the onboarding welcome screen, the first thing a new listener reads. Says what Voice does for them: it plays the audiobook files on their phone, remembers where they stopped in every book, costs nothing, shows no ads and needs no account. -->
-    <string name="onboarding.welcome.subtitle">Voice plays the audiobooks on your phone and remembers your place in each one. Free, with no ads and no account.</string>
+    <string name="onboarding.welcome.subtitle">Find free audiobooks, download them and listen offline. Bookwave remembers your place.</string>
     <!-- Title on the onboarding welcome screen, shown below the Voice app icon. Says that Voice is an app made just for listening to audiobooks. Title case in English; use the language's own capitalization. -->
-    <string name="onboarding.welcome.title">Made for Your Audiobooks</string>
+    <string name="onboarding.welcome.title">Welcome to Bookwave</string>
     <!-- Label for the playback action that skips forward. -->
     <string name="playback.action.fast_forward">Fast forward</string>
     <!-- Content description for a playback button that pauses audio. -->
@@ -865,9 +865,9 @@
     <!-- Message on the playback screen when the audio format is unsupported. -->
     <string name="playback.error.format">This audio format isn\'t supported.</string>
     <!-- Message on the playback screen when playback fails for an unknown reason. -->
-    <string name="playback.error.generic">Voice couldn\'t play this book.</string>
+    <string name="playback.error.generic">Bookwave couldn\'t play this book.</string>
     <!-- Message on the playback screen when Voice cannot open the audio file. -->
-    <string name="playback.error.local_file">Voice can\'t open the audio file. Check if it\'s still there.</string>
+    <string name="playback.error.local_file">Bookwave can\'t open the audio file. Check if it\'s still there.</string>
     <!-- Message on the playback screen when the connection fails. -->
     <string name="playback.error.network">Can\'t connect to the server. Check your internet connection.</string>
     <string name="playback.jump_back">Back to %1$s</string>
@@ -918,7 +918,7 @@
     <!-- Title of the rating prompt after a book was finished. The name of the book is shown above it. -->
     <string name="review.prompt.finished.title" tools:ignore="UnusedResources">Book finished!</string>
     <!-- Message of the rating prompt. Everyone sees it, so it must not take for granted that the listener likes Voice. -->
-    <string name="review.prompt.message" tools:ignore="UnusedResources">Thanks for listening with Voice! If you like it, a rating on Google Play helps other listeners find it.</string>
+    <string name="review.prompt.message" tools:ignore="UnusedResources">Thanks for listening with Bookwave! If you like it, a rating on Google Play helps other listeners find it.</string>
     <!-- Title of the rating prompt that celebrates the hours of audiobooks listened to. Also the title of the note from the developer in the library that asks for support after a finished book. -->
     <plurals name="review.prompt.milestone.title">
         <item quantity="one">%d hour of stories!</item>
@@ -980,7 +980,7 @@
     <!-- Description for Android dynamic color. -->
     <string name="settings.appearance.color_scheme.dynamic.summary">Uses colors from your wallpaper and system theme.</string>
     <!-- Label for selecting Voice blue as app color scheme. -->
-    <string name="settings.appearance.color_scheme.voice_blue">Voice blue</string>
+    <string name="settings.appearance.color_scheme.voice_blue">Bookwave blue</string>
     <!-- Label for selecting a teal, sea inspired app color scheme. -->
     <string name="settings.appearance.color_scheme.lagoon">Lagoon</string>
     <!-- Label for selecting a green, forest inspired app color scheme. -->
@@ -1044,7 +1044,7 @@
     <!-- Title for the setting that controls skip-forward and rewind duration. -->
     <string name="settings.playback.seek_time.title">Skip amount</string>
     <!-- Playful subtitle below the settings title. -->
-    <string name="settings.subtitle">Make Voice yours</string>
+    <string name="settings.subtitle">Make Bookwave yours</string>
     <!-- Settings support row for opening the FAQ. -->
     <string name="settings.support.faq.title">FAQ</string>
     <!-- Settings support row for getting help. -->
@@ -1053,13 +1053,13 @@
     <!-- Settings support row for reporting a problem. -->
     <string name="settings.support.report_issue.title">Report a problem</string>
     <!-- Description on the settings card that opens the support screen, for subscribing, tipping or donating. -->
-    <string name="settings.support.support_voice.summary">Keeps Voice free and ad-free</string>
+    <string name="settings.support.support_voice.summary">Keeps Bookwave free and ad-free</string>
     <!-- Settings row for opening the donation/support screen. Also the button on the card in the library that asks for support after a finished book. -->
     <string name="settings.support.support_voice.title">Support development</string>
     <!-- Settings support row for suggesting a product idea. -->
     <string name="settings.support.suggest_idea.title">Suggest an idea</string>
     <!-- Title of the settings support card for someone who already supported Voice with a subscription or tip. -->
-    <string name="settings.support.supporter.title">Thanks for supporting Voice</string>
+    <string name="settings.support.supporter.title">Thanks for supporting Bookwave</string>
     <!-- Title of the settings section with the FAQ, getting help, reporting problems, suggesting ideas and translating. -->
     <string name="settings.support.title">Help and feedback</string>
     <!-- Support screen button that opens the Google Play subscription settings. -->
@@ -1089,13 +1089,13 @@
     <!-- Button below the note from the developer in the library. Opens the support screen. Paul is the developer, keep the name. The tea matches the supporter tiers, which are named after tea. -->
     <string name="support.card.letter.action">Buy Paul a tea</string>
     <!-- A short personal note from the developer on a card in the library, written in first person and signed "— Paul". Shown one time after a finished book, below the hours the listener has listened. Warm and personal, not pushy. -->
-    <string name="support.card.letter.message">I build Voice on my own, and I keep it free and without ads. If it\'s worth a cup of tea to you, that helps me keep going.</string>
+    <string name="support.card.letter.message">I build Bookwave on my own, and I keep it free and without ads. If it\'s worth a cup of tea to you, that helps me keep going.</string>
     <!-- Support screen text explaining why support is useful. -->
-    <string name="support.description.maintenance">Voice is free, open source, and maintained by one developer.</string>
+    <string name="support.description.maintenance">Bookwave is free, open source, and maintained by one developer.</string>
     <!-- Support screen text under the main description, explaining why monthly support helps more than a one-time tip. Written by the developer in first person. -->
     <string name="support.description.monthly">Monthly support is what lets me plan the next release, not just the next fix.</string>
     <!-- Paul thanks listeners who have already supported Voice. His signature appears separately. -->
-    <string name="support.description.letter">I build Voice in my spare time. Knowing that you enjoy it enough to support my work means a lot to me.\n\nThank you for helping me keep Voice free and ad-free for everyone.</string>
+    <string name="support.description.letter">I build Bookwave in my spare time. Knowing that you enjoy it enough to support my work means a lot to me.\n\nThank you for helping me keep Bookwave free and ad-free for everyone.</string>
     <!-- Small print below the subscribe button. Makes clear that paying gives no features. -->
     <string name="support.fine_print">It\'s a thank-you: it unlocks nothing. Cancel anytime in Google Play.</string>
     <!-- Small print below the support button for a one-time tip. Makes clear that paying gives no features and starts no subscription. -->
@@ -1107,9 +1107,9 @@
     <!-- Support screen list item: new features. -->
     <string name="support.helps.features">New features</string>
     <!-- Support screen list item: keeping Voice free, open source, and ad-free. -->
-    <string name="support.helps.open_source">Keeping Voice ad-free</string>
+    <string name="support.helps.open_source">Keeping Bookwave ad-free</string>
     <!-- Title on top of the support screen. Playful: the app is called Voice, and support keeps it going. -->
-    <string name="support.hero.title">Keep Voice talking</string>
+    <string name="support.hero.title">Keep Bookwave talking</string>
     <!-- Hint below the Ko-fi donation button. Ko-fi offers monthly support first and a one-time tip, both without an account. -->
     <string name="support.kofi.hint">Ko-fi opens in your browser. Monthly or once, no account needed.</string>
     <!-- Shown on the support screen when starting a payment failed. -->
@@ -1131,7 +1131,7 @@
     <!-- Price of a one-time tip. %1$s is the price, for example "€4.99". Shown in the support button, for example "Support for €4.99 once". -->
     <string name="support.price.once">%1$s once</string>
     <!-- Line on the support screen that says how many listeners gave money to Voice. %1$d is a round number of 200 or more, for example 200 or 250, so it needs no plural forms. Calm, not a call to action. -->
-    <string name="support.supporter.count" tools:ignore="PluralsCandidate">More than %1$d listeners have supported Voice</string>
+    <string name="support.supporter.count" tools:ignore="PluralsCandidate">More than %1$d listeners have supported Bookwave</string>
     <!-- Since when someone supports Voice. %1$s is a month and year, for example "March 2026". -->
     <string name="support.supporter.since">Supporter since %1$s</string>
     <!-- Title on the support screen for someone who already supported Voice. -->
@@ -1139,7 +1139,7 @@
     <!-- Button that closes the thank-you screen after a payment. -->
     <string name="support.thank_you.action">Back to listening</string>
     <!-- Thank-you message after a payment. Playful: refers to the tea tiers. -->
-    <string name="support.thank_you.message">That really hits the spot. Thank you for keeping Voice going.</string>
+    <string name="support.thank_you.message">That really hits the spot. Thank you for keeping Bookwave going.</string>
     <!-- Title of the thank-you screen after a payment. -->
     <string name="support.thank_you.title">Thank you!</string>
     <!-- Label on the subscription tier the user currently pays for. -->

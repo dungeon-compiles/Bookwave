@@ -18,10 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -37,7 +35,6 @@ import voice.core.strings.R as StringsR
 import voice.core.ui.ConfettiState
 import voice.core.ui.R as UiR
 import voice.core.ui.drawConfetti
-import voice.core.ui.rememberAnimationClock
 
 @Composable
 internal fun AboutFooter(
@@ -46,7 +43,6 @@ internal fun AboutFooter(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val clock = rememberAnimationClock(running = true)
   val scope = rememberCoroutineScope()
   val spin = remember { Animatable(0F) }
   val squish = remember { Animatable(1F) }
@@ -103,15 +99,15 @@ internal fun AboutFooter(
         Box(
           Modifier.matchParentSize()
             .graphicsLayer {
-              rotationZ = clock.value * 8F + spin.value
+              rotationZ = spin.value
               scaleX = squish.value
               scaleY = squish.value
             }
-            .background(colors.primary, MaterialShapes.Cookie9Sided.toShape()),
+            .background(colors.primary, androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
         )
         Icon(
           modifier = Modifier.size(32.dp),
-          painter = painterResource(UiR.drawable.ic_play_arrow),
+          painter = painterResource(UiR.drawable.ic_bookwave),
           contentDescription = null,
           tint = colors.onPrimary,
         )
@@ -123,10 +119,17 @@ internal fun AboutFooter(
         color = LocalContentColor.current.copy(alpha = 0.7F),
       )
       Text(
-        text = appVersion,
+        text = "Bookwave $appVersion",
         style = MaterialTheme.typography.bodyMedium,
         color = LocalContentColor.current.copy(alpha = 0.7F),
       )
     }
+    Text(
+      text = "Credits\nBased on Voice by Paul Woitaschek and contributors\nGNU GPL v3",
+      style = MaterialTheme.typography.bodySmall,
+      color = colors.onSurfaceVariant,
+      textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+      modifier = Modifier.padding(16.dp),
+    )
   }
 }
