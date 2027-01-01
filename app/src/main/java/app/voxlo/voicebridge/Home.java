@@ -16,35 +16,31 @@ import java.util.*;
 import java.util.concurrent.*;
 import voice.app.BookwaveLibrary;
 import voice.app.R;
+import voice.app.BookwavePalette;
 
 public class Home extends Activity {
-  int ink = 0xff191c22,
-      blue = 0xff003b7f,
-      dim = 0xff505966,
-      paper = 0xfff9f9ff,
-      white = 0xffe9eef7,
-      mint = 0xffd5e5ff,
-      bar = 0xffeff3fb;
-
-  int theme;
-  static final String[] themes = {"Light", "Grey Dark", "AMOLED Black"};
+  private BookwavePalette palette;
+  int ink, blue, dim, paper, white, mint, bar;
   final ExecutorService artPool = Executors.newFixedThreadPool(3);
   boolean grid;
   LinearLayout shelf;
   TextView layoutSwitch;
 
   void applyPalette() {
-    theme = p.getInt("theme", 0);
     grid = p.getBoolean("grid", false);
-    if (theme == 0) return;
-    setTheme(android.R.style.Theme_Material_NoActionBar);
-    ink = 0xfff0f1f5;
-    dim = 0xffbec6d2;
-    blue = 0xffa9c9ff;
-    mint = theme == 2 ? 0xff223f65 : 0xff29476e;
-    paper = theme == 2 ? Color.BLACK : 0xff222428;
-    white = theme == 2 ? 0xff1b1e24 : 0xff34373d;
-    bar = theme == 2 ? Color.BLACK : 0xff292c31;
+    palette = BookwavePalette.current(this);
+    if (palette.getDark()) setTheme(android.R.style.Theme_Material_NoActionBar);
+    ink = palette.getInk();
+    dim = palette.getDim();
+    paper = bar = palette.getSurface();
+    mint = palette.getAccent();
+    white = palette.getContainer();
+    blue = palette.getPrimary();
+  }
+
+  @Override protected void onRestart() {
+    super.onRestart();
+    if (!palette.equals(BookwavePalette.current(this))) recreate();
   }
 
   Drawable glyph(int id, int color, int size) {
@@ -81,7 +77,7 @@ public class Home extends Activity {
   }
 
   private int surface() {
-    return theme == 2 ? 0xff17191e : theme == 1 ? 0xff303238 : 0xffeef1f8;
+    return palette.getCard();
   }
 
   private RippleDrawable grouped(boolean first, boolean last) {
@@ -105,11 +101,11 @@ public class Home extends Activity {
   private void bookAction(LinearLayout parent, int icon, String name, Runnable tap) {
     TextView v = tool(parent, icon, name, tap);
     Drawable shape = getDrawable(R.drawable.ui_bloom).mutate();
-    shape.setTint(theme == 0 ? 0xffd7e3ff : 0xffadc7ff);
+    shape.setTint(palette.getPrimary());
     v.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x440e3168),
         new InsetDrawable(shape, dp(2)), null));
     pad(v, 12, 0);
-    v.setCompoundDrawablesRelative(glyph(icon, 0xff113363, 24), null, null, null);
+    v.setCompoundDrawablesRelative(glyph(icon, palette.getOnPrimary(), 24), null, null, null);
     v.setOnTouchListener((view, event) -> {
       float size = event.getActionMasked() == MotionEvent.ACTION_DOWN ? 0.91f : 1f;
       if (event.getActionMasked() != MotionEvent.ACTION_MOVE)
@@ -194,8 +190,9 @@ public class Home extends Activity {
   TextView button(LinearLayout l, String s, int bg, int fg, Runnable fn) {
     TextView v = txt(l, s, 14, fg, true);
     v.setGravity(Gravity.CENTER);
+    if (bg == blue) v.setTextColor(palette.getOnPrimary());
     pad(v, 12, 9);
-    v.setMinHeight(dp(46));
+    v.setMinHeight(dp(48));
     v.setBackground(ripple(bg, 32));
     v.setOnClickListener(x -> fn.run());
     v.setFocusable(true);
@@ -222,7 +219,7 @@ public class Home extends Activity {
     root = box(null, false);
     root.setBackgroundColor(paper);
     setContentView(root);
-    getWindow().getDecorView().setSystemUiVisibility(theme == 0 ? 0x2000 | 0x10 : 0);
+    getWindow().getDecorView().setSystemUiVisibility(!palette.getDark() ? 0x2000 | 0x10 : 0);
     getWindow().setStatusBarColor(paper);
     getWindow().setNavigationBarColor(bar);
     if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
@@ -344,7 +341,7 @@ public class Home extends Activity {
     }
     if (n == 0) discover();
     else {
-      txt(body, n == 2 ? "Saved in library" : labels[n], 28, ink, true);
+      bookType(txt(body, n == 2 ? "Saved in library" : labels[n], 30, ink, false));
       space(body, 15);
       if (n == 3) settings();
       else {
@@ -359,7 +356,8 @@ public class Home extends Activity {
               dim,
               false);
           space(controls, 8);
-          LinearLayout chooseSize = box(controls, true);
+          boolean stack = stackActions();
+          LinearLayout chooseSize = box(controls, !stack);
           for (String mode : new String[] {"Smallest", "Ask me", "Largest"}) {
             boolean on = p.getString("mode", "Smallest").equals(mode);
             TextView option =
@@ -373,7 +371,7 @@ public class Home extends Activity {
                       show(1);
                     });
             pad(option, 1, 8);
-            flex(option);
+            if (!stack) flex(option);
           }
           button(
               body,
@@ -475,33 +473,6 @@ public class Home extends Activity {
 
   void settings() {
     LinearLayout a = card(body);
-    txt(a, "Appearance", 19, ink, true);
-    space(a, 8);
-    for (int idx = 0; idx < themes.length; idx++) {
-      final int current = idx;
-      LinearLayout line = box(a, true);
-      pad(line, 4, 5);
-      line.setBackground(pill(theme == idx ? mint : white, 13));
-      View preview = new View(this);
-      GradientDrawable dot = pill(new int[] {0xfff3f5fb, 0xff34363a, 0xff000000}[idx], 15);
-      dot.setStroke(dp(1), dim);
-      preview.setBackground(dot);
-      line.addView(preview, dp(24), dp(24));
-      TextView name = txt(line, "   " + themes[idx], 16, ink, true);
-      name.setMinHeight(dp(38));
-      name.setGravity(Gravity.CENTER_VERTICAL);
-      flex(name);
-      if (theme == idx) txt(line, "✓  ", 19, ink, true);
-      line.setOnClickListener(
-          v -> {
-            if (theme != current) {
-              p.edit().putInt("theme", current).apply();
-              recreate();
-            }
-          });
-      space(a, 4);
-    }
-    a = card(body);
     Switch art = new Switch(this);
     art.setText("Online book covers");
     art.setTextSize(16);
@@ -517,7 +488,7 @@ public class Home extends Activity {
         dim,
         false);
     a = card(body);
-    txt(a, "Bookwave 2.0.2", 18, ink, true);
+    txt(a, "Bookwave 2.0.3", 18, ink, true);
     space(a, 8);
     txt(
         a,
@@ -673,7 +644,7 @@ public class Home extends Activity {
           say("History cleared. Your audio files are unchanged.");
         });
     space(body, 6);
-    txt(body, "Bookwave   /   2.0.2   ·   Independent build", 12, dim, false);
+    txt(body, "Bookwave   /   2.0.3   ·   Independent build", 12, dim, false);
   }
 
   boolean enabled(int k) {
@@ -1018,6 +989,8 @@ public class Home extends Activity {
   void discover() {
     LinearLayout head = box(body, false);
     LinearLayout toolbar = box(head, true);
+    boolean compact = getResources().getConfiguration().screenWidthDp < 370
+        || getResources().getConfiguration().fontScale > 1.15f;
     LinearLayout row = box(toolbar, true);
     flex(row);
     row.setBackground(pill(white, 32));
@@ -1044,9 +1017,11 @@ public class Home extends Activity {
       field.setText("");
       find();
     });
-    tool(toolbar, voice.core.ui.R.drawable.ic_download, "Downloads", () -> show(1));
-    tool(toolbar, R.drawable.ui_library, "Library", this::launch);
-    tool(toolbar, voice.core.ui.R.drawable.ic_settings, "Download settings", () -> show(3));
+    LinearLayout shortcuts = compact ? box(head, true) : toolbar;
+    if (compact) shortcuts.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+    tool(shortcuts, voice.core.ui.R.drawable.ic_download, "Downloads", () -> show(1));
+    tool(shortcuts, R.drawable.ui_library, "Library", this::launch);
+    tool(shortcuts, voice.core.ui.R.drawable.ic_settings, "Download settings", () -> show(3));
     clear.setVisibility(query.isEmpty() ? View.GONE : View.VISIBLE);
     LinearLayout suggestions = box(head, false);
     autocomplete(suggestions);
@@ -1056,7 +1031,7 @@ public class Home extends Activity {
     space(head, 12);
     LinearLayout pageContent = box(body, false);
     pad(pageContent, 8, 0);
-    LinearLayout controls = box(pageContent, true);
+    LinearLayout controls = box(pageContent, !compact);
     int selected = scope();
     TextView scopeButton =
         button(
@@ -1069,13 +1044,21 @@ public class Home extends Activity {
     scopeButton.setCompoundDrawablePadding(dp(6));
     scopeButton.setMaxLines(2);
     scopeButton.setEllipsize(android.text.TextUtils.TruncateAt.END);
-    flex(scopeButton);
-    controls.addView(new Space(this), dp(8), 1);
-    TextView linkButton = button(controls, "Add link", mint, theme == 0 ? ink : 0xffdce8ff, this::link);
+    LinearLayout links = controls;
+    if (compact) {
+      space(controls, 8);
+      links = box(controls, true);
+    } else {
+      flex(scopeButton);
+      controls.addView(new Space(this), dp(10), 1);
+    }
+    TextView linkButton = button(links, "Add link", mint, palette.getOnAccent(), this::link);
     symbol(linkButton, R.drawable.ui_link, linkButton.getCurrentTextColor());
     linkButton.setMinHeight(dp(48));
     scopeButton.setMinHeight(dp(48));
-    tool(controls, R.drawable.ui_globe, "Web directory", this::directory);
+    if (compact) flex(linkButton);
+    links.addView(new Space(this), dp(6), 1);
+    tool(links, R.drawable.ui_globe, "Web directory", this::directory);
     space(pageContent, 18);
     LinearLayout content = box(pageContent, false);
     if (!p.contains("tree")) {
@@ -1392,8 +1375,25 @@ public class Home extends Activity {
     return ids;
   }
 
+  private boolean stackActions() {
+    return getResources().getConfiguration().screenWidthDp < 350
+        || getResources().getConfiguration().fontScale > 1.15f;
+  }
+
+  private void actionPair(LinearLayout row) {
+    boolean stacked = stackActions();
+    row.setOrientation(stacked ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+    if (!stacked) {
+      flex(row.getChildAt(0));
+      flex(row.getChildAt(1));
+    }
+    row.addView(new Space(this), 1, new LinearLayout.LayoutParams(
+        stacked ? 1 : dp(10), stacked ? dp(10) : 1));
+  }
+
   void forget(String id) {
     p.edit()
+        .remove("savedFolder" + id)
         .remove("bytes" + id)
         .remove("pick" + id)
         .remove("t" + id)
@@ -1403,21 +1403,63 @@ public class Home extends Activity {
         .apply();
   }
 
+  private static final Set<String> deleting = ConcurrentHashMap.newKeySet();
+
+  private void deleteFromDevice(String id, SavedBook confirmed) {
+    if (!isSaved(id) || Transfer.active.contains(id) || !deleting.add(id)) return;
+    // A confirmed storage operation must survive navigating away from Downloads.
+    new Thread(() -> {
+      try {
+        if (confirmed == null) {
+          SavedBook book = SavedBook.inspect(getContentResolver(), p, id);
+          runOnUiThread(() -> {
+            if (isDestroyed() || isFinishing() || page != 1) return;
+            new AlertDialog.Builder(this)
+                .setTitle("Delete from device?")
+                .setMessage("Permanently delete “" + book.name + "” from phone storage?\n\n"
+                    + book.tracks + (book.tracks == 1 ? " audio file" : " audio files")
+                    + " · " + Transfer.size(book.bytes) + (book.cover ? " and cover.jpg" : "")
+                    + "\n\nThe book folder will be deleted and removed from your library. This cannot be undone.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Delete", (dialog, which) -> deleteFromDevice(id, book))
+                .show().getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(palette.getError());
+          });
+        } else {
+          confirmed.delete(getContentResolver(), p, id);
+          forget(id);
+          BookwaveLibrary.refresh();
+        }
+      } catch (Exception e) {
+        runOnUiThread(() -> {
+          if (isDestroyed() || isFinishing()) return;
+          new AlertDialog.Builder(this).setTitle("Couldn’t delete audiobook")
+              .setMessage(e instanceof java.io.IOException ? e.getMessage()
+                  : "Check your download folder and allow Bookwave to access it.")
+              .setPositiveButton("OK", null).show();
+        });
+      } finally {
+        deleting.remove(id);
+      }
+    }, "Bookwave storage").start();
+  }
+
   final Runnable tick =
       new Runnable() {
         public void run() {
           String now =
-              p.getAll().toString() + Transfer.live.toString() + Transfer.active.toString();
+              p.getAll().toString() + Transfer.live.toString() + Transfer.active.toString() + Transfer.cancel + Transfer.pause;
           if (!now.equals(snapshot)) {
             snapshot = now;
             items.removeAllViews();
             for (String id : keys()) {
               String status = Transfer.live.getOrDefault(id, p.getString("s" + id, "Waiting"));
               boolean saved = status.equals("Saved in library") || status.equals("Saved for Voice");
+              if (Transfer.cancel.contains(id) && Transfer.active.contains(id)) status = "Cancelling…";
+              else if (Transfer.pause.contains(id) && Transfer.active.contains(id)) status = "Pausing…";
               if (page == 2 && !saved) continue;
               String t = p.getString("t" + id, "");
               LinearLayout a = card(items);
-              txt(a, t, 18, ink, true);
+              bookType(txt(a, t.replaceAll("\\s+", " ").trim(), 18, ink, false));
               long bytes = p.getLong("bytes" + id, 0);
               if (bytes > 0) txt(a, "Book size  ·  " + Transfer.size(bytes), 14, blue, true);
               space(a, 7);
@@ -1432,15 +1474,20 @@ public class Home extends Activity {
               space(a, 10);
               LinearLayout row = box(a, true);
               if (saved) {
-                button(row, "Library", mint, ink, Home.this::launch);
+                button(a, "Library", mint, ink, Home.this::launch);
+                space(a, 10);
+                button(a, "Delete from device", paper, palette.getError(), () -> deleteFromDevice(id, null));
                 continue;
               }
               String source = p.getString("u" + id, "");
               if (source.startsWith("abb:")
                   || source.startsWith("magnet:")
                   || extension(source).equals("torrent")) {
-                if (!source.startsWith("https://"))
+                if (!source.startsWith("https://")) {
+                  space(a, 10);
                   button(a, "Open magnet in another app  ↗", paper, blue, () -> external(source));
+                }
+                space(a, 10);
                 button(
                     a,
                     "Find direct alternatives",
@@ -1460,7 +1507,7 @@ public class Home extends Activity {
                     blue,
                     () -> {
                       Transfer.pause.add(id);
-                      say("Pause requested");
+                      snapshot = "";
                     });
                 button(
                     row,
@@ -1469,7 +1516,7 @@ public class Home extends Activity {
                     dim,
                     () -> {
                       Transfer.cancel.add(id);
-                      say("Cancellation requested");
+                      snapshot = "";
                     });
               } else {
                 button(
@@ -1488,6 +1535,7 @@ public class Home extends Activity {
                       net.execute(() -> Transfer.clear(new java.io.File(getFilesDir(), id)));
                     });
               }
+              actionPair(row);
             }
             if (items.getChildCount() == 0)
               txt(

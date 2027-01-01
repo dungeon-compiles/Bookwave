@@ -13,6 +13,9 @@ import voice.core.scanner.MediaScanTrigger
 
 @ContributesTo(AppScope::class)
 interface BookwaveGraph {
+  val downloadMode: voice.core.ui.ThemeModeStore
+  val downloadScheme: voice.core.ui.ThemeColorSchemeStore
+  val downloadBlack: voice.core.ui.PureBlackStore
   val downloadFolders: AudiobookFolders
   val downloadScanner: MediaScanTrigger
 }

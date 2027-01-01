@@ -62,4 +62,21 @@ public class DiscoverTest {
       assertEquals(3,h.page);
     }
   }
+
+  @Test public void sharedPaletteHonorsModeAndAccent() {
+    try (var controller = Robolectric.buildActivity(android.app.Activity.class).setup()) {
+      var ctx = controller.get();
+      var dark = voice.core.ui.ThemeMode.Dark;
+      var light = voice.core.ui.ThemeMode.Light;
+      var forest = voice.core.ui.ThemeColorScheme.Forest;
+      var sunset = voice.core.ui.ThemeColorScheme.Sunset;
+      assertEquals(android.graphics.Color.BLACK,
+          voice.app.BookwavePalette.resolve(ctx, dark, forest, true).getSurface());
+      assertNotEquals(android.graphics.Color.BLACK,
+          voice.app.BookwavePalette.resolve(ctx, dark, forest, false).getSurface());
+      assertNotEquals(voice.app.BookwavePalette.resolve(ctx, light, forest, true).getPrimary(),
+          voice.app.BookwavePalette.resolve(ctx, light, sunset, true).getPrimary());
+      assertFalse(voice.app.BookwavePalette.resolve(ctx, light, forest, true).getDark());
+    }
+  }
 }

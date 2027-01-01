@@ -63,7 +63,7 @@ final class Catalog {
       h.setConnectTimeout(12000);
       h.setReadTimeout(25000);
       h.setInstanceFollowRedirects(false);
-      h.setRequestProperty("User-Agent", "Bookwave/2.0.2 (Android)");
+      h.setRequestProperty("User-Agent", "Bookwave/2.0.3 (Android)");
       h.setRequestProperty("Accept-Encoding", "identity");
       if (offset > 0) h.setRequestProperty("Range", "bytes=" + offset + "-");
       if (body != null) {

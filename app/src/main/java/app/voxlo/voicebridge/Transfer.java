@@ -191,9 +191,9 @@ public class Transfer extends Service {
       tracks.sort((a, b) -> natural(a.getPath(), b.getPath()));
       long bytes = 0;
       for (File t : tracks) bytes += t.length();
-      publish(root, name, tracks);
+      Uri savedFolder = publish(root, name, tracks);
       BookwaveLibrary.refresh();
-      prefs.edit().putLong("bytes" + id, bytes).apply();
+      prefs.edit().putLong("bytes" + id, bytes).putString("savedFolder" + id, savedFolder.toString()).apply();
       done = true;
       outcome = "Saved in library";
     } catch (Exception | LinkageError e) {
@@ -585,7 +585,7 @@ public class Transfer extends Service {
     }
   }
 
-  void publish(Uri root, String name, List<File> tracks) throws Exception {
+  Uri publish(Uri root, String name, List<File> tracks) throws Exception {
     status("Saving to your library");
     ContentResolver r = getContentResolver();
     if (exists(root, name)) throw new IOException("Book already exists");
@@ -605,7 +605,9 @@ public class Transfer extends Service {
             type == null ? "audio/mp4" : type,
             f);
       }
-      if (renameDocument(r, folder, name) == null) throw new IOException("Folder rename failed");
+      Uri published = renameDocument(r, folder, name);
+      if (published == null) throw new IOException("Folder rename failed");
+      return published;
     } catch (Exception e) {
       try {
         deleteDocument(r, folder);
