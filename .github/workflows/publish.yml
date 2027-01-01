@@ -1,0 +1,37 @@
+name: Publish Bookwave 2.0.3
+on:
+  push:
+    branches: [publish-v2.0.3]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'dungeon-compiles/Bookwave'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify package and reconstruct matching source
+        run: |
+          set -euo pipefail
+          cat package.* > Bookwave-2.0.3.zip
+          echo 'ff6d78845ca7d0f90f04c81dff3f503aad2acfec8d43d18f9e32d4e4e4ccf844  Bookwave-2.0.3.zip' | sha256sum -c -
+          unzip -q Bookwave-2.0.3.zip Bookwave-2.0.3.apk
+          echo 'e74e902a4f4773d0b647f2ada08ee2c4c8b6c4c028d90b81799ebc70e24ba15d  Bookwave-2.0.3.apk' | sha256sum -c -
+          git fetch origin bookwave-2.0
+          test "$(git rev-parse FETCH_HEAD)" = ac0f27055e3d0f7d604b6b440030b6086162cc3c
+          git worktree add --detach ../fixed FETCH_HEAD
+          gzip -dc fix.gz | git -C ../fixed apply --whitespace=nowarn
+          cp README.md ../fixed/
+          git -C ../fixed add -A
+          test "$(git -C ../fixed write-tree)" = be1669453870235fea7c4ac963325a0b3c6539c3
+          git -C ../fixed -c user.name=Bookwave -c user.email=bookwave@users.noreply.github.com commit -qm 'Unify app theme, space download actions and add verified device deletion'
+      - name: Publish source and signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          source_commit=$(git -C ../fixed rev-parse HEAD)
+          git push origin "$source_commit:refs/heads/bookwave-2.0"
+          gh release create v2.0.3 Bookwave-2.0.3.apk Bookwave-2.0.3.zip --target "$source_commit" --title 'Bookwave 2.0.3 — Shared theme and file management' --notes-file notes.md
+          gh release view v2.0.3 --json url,assets,isDraft,isPrerelease
