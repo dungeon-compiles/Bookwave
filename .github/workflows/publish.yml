@@ -1,0 +1,46 @@
+name: Publish Bookwave 2.0
+on:
+  push:
+    branches: [publish-v2.0]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'dungeon-compiles/Bookwave'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify signed APK and reconstruct the matching source
+        run: |
+          set -euo pipefail
+          cat package.00 package.01 > Bookwave-2.0.zip
+          echo 'bd19ccc51df844d3e8c4e7dacb58f09870fdc3385ea78fde082172aa6e9d4153  Bookwave-2.0.zip' | sha256sum -c -
+          unzip -q Bookwave-2.0.zip Bookwave-2.0.apk
+          echo '665c21edafbaf4eb6a485a8c9698b8e8cf31e9f90d182cd2752c867bcb3c7f91  Bookwave-2.0.apk' | sha256sum -c -
+          echo '055ec28a3cfc29a105c4b43f4d5293e8291ef4e39aca0c6f1e775fcfb5bd345a  bookwave.patch.gz' | sha256sum -c -
+          curl -fsSL --retry 3 https://codeload.github.com/PaulWoitaschek/Voice/zip/refs/tags/26.12.7-5478240 -o upstream.zip
+          test "$(unzip -z upstream.zip | tail -1)" = 380b260916c20e3f1ab1682ce1d1d1b1b2164c99
+          unzip -q upstream.zip
+          cd Voice-26.12.7-5478240
+          git init -q
+          gzip -dc ../bookwave.patch.gz | git apply --whitespace=nowarn
+          git add -f .
+          test "$(git write-tree)" = e292fe677e27a368b8edfe09f1b32773e5546be6
+          sed -n '/^## Source and changes/,$p' README.md > ../source-info
+          cp ../README.md README.md
+          echo >> README.md
+          cat ../source-info >> README.md
+          sed -i 's|The debug task is|For this release use `./gradlew :app:assembleFossRelease -Pvoice.versionCode=5 -Pvoice.versionName=2.0 -Pvoice.warningsAsErrors=false`. The debug task is|' README.md
+          git add README.md
+          git -c user.name=Bookwave -c user.email=bookwave@users.noreply.github.com commit -qm 'Bookwave 2.0 with Voice playback and integrated downloads'
+      - name: Publish source and signed app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch ./Voice-26.12.7-5478240 HEAD
+          source_commit=$(git rev-parse FETCH_HEAD)
+          git push origin "$source_commit:refs/heads/bookwave-2.0"
+          gh release create v2.0 Bookwave-2.0.apk Bookwave-2.0.zip --target "$source_commit" --title 'Bookwave 2.0 — Built-in audiobook player' --notes-file notes.md
+          gh release view v2.0 --json url,assets,isDraft,isPrerelease
